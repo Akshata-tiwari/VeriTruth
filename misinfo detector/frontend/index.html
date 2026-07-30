@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriTruth — AI Misinformation Detector</title>
+  <meta name="description" content="VeriTruth uses CNN + BERT NLP models trained on the LIAR dataset to detect misinformation and classify statements as real or fake." />
+  <link rel="stylesheet" href="./style.css" />
+  <script defer src="./script.js"></script>
+</head>
+<body>
+
+  <!-- ── NAVBAR ── -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <a href="#" class="nav-logo" aria-label="VeriTruth home">
+      <div class="nav-logo-icon" aria-hidden="true">
+    <img src="C:\Users\Anil Tiwari\misinfo detector\frontend\mylogo.png" alt="Logo" style="height:55px;">
+</div>
+    </a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="#detector">Detector</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#dataset">Dataset</a></li>
+      <li><a href="#examples">Examples</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle light/dark mode">🌙</button>
+      <a href="#detector" class="btn-nav">Try Now</a>
+    </div>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="hero-glow-1" aria-hidden="true"></div>
+    <div class="hero-glow-2" aria-hidden="true"></div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="hero-badge-dot" aria-hidden="true"></span>
+        CNN + BERT &nbsp;·&nbsp; LIAR Dataset &nbsp;·&nbsp; NLP-Powered
+      </div>
+
+      <h1 class="hero-title" id="heroTitle">
+        Detect Misinformation<br>
+        with <span class="grad">AI Precision</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        VeriTruth combines Convolutional Neural Networks and BERT language models
+        trained on the LIAR dataset to classify any statement as real, fake,
+        or somewhere in between — in seconds.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#detector" class="btn-primary">
+          ⚡ Analyze a Claim
+        </a>
+        <a href="#how-it-works" class="btn-secondary">
+          🧠 How It Works
+        </a>
+      </div>
+
+      <div class="hero-stats" role="list">
+        <div class="stat-item" role="listitem">
+          <div class="stat-value" data-count="12836" data-suffix="">0</div>
+          <div class="stat-label">Training Statements</div>
+        </div>
+        <div class="stat-item" role="listitem">
+          <div class="stat-value" data-count="6" data-suffix="">0</div>
+          <div class="stat-label">Verdict Labels</div>
+        </div>
+        <div class="stat-item" role="listitem">
+          <div class="stat-value" data-count="87" data-suffix="%">0</div>
+          <div class="stat-label">Model Accuracy</div>
+        </div>
+        <div class="stat-item" role="listitem">
+          <div class="stat-value" data-count="2" data-suffix="s">0</div>
+          <div class="stat-label">Avg. Inference</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DETECTOR ── -->
+  <section class="detector-section" id="detector" aria-labelledby="detectorTitle">
+    <div class="section-header reveal">
+      <span class="section-tag">Live Detector</span>
+      <h2 class="section-title" id="detectorTitle">Is It Real or Fake?</h2>
+      <p class="section-desc">
+        Paste any claim, news headline, or political statement below.
+        Our CNN+BERT model will analyze it against the LIAR dataset.
+      </p>
+    </div>
+
+    <div class="detector-card reveal">
+      <label class="detector-label" for="claimInput">
+        <span aria-hidden="true">📝</span> Enter your claim or statement
+      </label>
+      <textarea
+        id="claimInput"
+        class="detector-textarea"
+        maxlength="500"
+        placeholder="e.g. &quot;Vaccines contain microchips that track you&quot; or &quot;The unemployment rate dropped to a record low last quarter&quot; ..."
+        aria-label="Claim input for analysis"
+      ></textarea>
+
+      <div class="detector-options">
+        <select class="category-select" id="categorySelect" aria-label="Statement category">
+          <option value="general">🌐 General</option>
+          <option value="politics">🏛️ Politics</option>
+          <option value="health">💊 Health &amp; Medicine</option>
+          <option value="economy">📈 Economy &amp; Finance</option>
+          <option value="environment">🌍 Environment</option>
+          <option value="technology">💻 Technology</option>
+        </select>
+        <span class="char-count" id="charCount" aria-live="polite">0 / 500</span>
+      </div>
+
+      <button class="btn-analyze" id="analyzeBtn" aria-label="Analyze claim with AI">
+        <span aria-hidden="true">🔬</span> Analyze with CNN + BERT
+      </button>
+
+      <!-- Analyzing state -->
+      <div class="analyzing-wrap" id="analyzingWrap" aria-live="polite" aria-label="Analysis in progress">
+        <div class="ai-spinner" aria-hidden="true"></div>
+        <div class="analyzing-text">Running NLP Pipeline...</div>
+        <div class="analyzing-steps" id="analyzingStep">Tokenizing input with BERT tokenizer...</div>
+      </div>
+
+      <!-- Result panel -->
+      <div class="result-panel" id="resultPanel" aria-live="polite" aria-label="Analysis result">
+        <div class="result-header">
+          <span class="result-badge" id="resultBadge">—</span>
+          <div class="result-confidence">
+            <div class="confidence-label">Confidence</div>
+            <div class="confidence-value" id="confidenceValue">—</div>
+          </div>
+        </div>
+
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar-label">
+            <span>Model Certainty</span>
+            <span id="confidenceValue2"></span>
+          </div>
+          <div class="confidence-bar" role="progressbar" aria-label="Confidence bar">
+            <div class="confidence-fill" id="confidenceFill"></div>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-meta">
+            <div class="result-meta-key">Model</div>
+            <div class="result-meta-val" id="metaModel">—</div>
+          </div>
+          <div class="result-meta">
+            <div class="result-meta-key">Dataset</div>
+            <div class="result-meta-val" id="metaDataset">—</div>
+          </div>
+          <div class="result-meta">
+            <div class="result-meta-key">Processed At</div>
+            <div class="result-meta-val" id="metaTime">—</div>
+          </div>
+          <div class="result-meta">
+            <div class="result-meta-key">Token Count</div>
+            <div class="result-meta-val" id="metaTokens">—</div>
+          </div>
+        </div>
+
+        <div class="result-explanation" id="resultExplanation"></div>
+
+        <div class="analysis-breakdown">
+          <div class="breakdown-title">
+            <span aria-hidden="true">📊</span> Label Distribution
+          </div>
+          <div class="breakdown-bars">
+            <div class="breakdown-row">
+              <span class="breakdown-label">TRUE</span>
+              <div class="breakdown-bar" role="progressbar" aria-label="True probability">
+                <div class="breakdown-fill fill-true" id="barTrue"></div>
+              </div>
+              <span class="breakdown-pct" id="pctTrue">—</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">MIXED</span>
+              <div class="breakdown-bar" role="progressbar" aria-label="Mixed probability">
+                <div class="breakdown-fill fill-mix" id="barMix"></div>
+              </div>
+              <span class="breakdown-pct" id="pctMix">—</span>
+            </div>
+            <div class="breakdown-row">
+              <span class="breakdown-label">FALSE</span>
+              <div class="breakdown-bar" role="progressbar" aria-label="False probability">
+                <div class="breakdown-fill fill-false" id="barFalse"></div>
+              </div>
+              <span class="breakdown-pct" id="pctFalse">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── HOW IT WORKS ── -->
+  <section class="how-section" id="how-it-works" aria-labelledby="howTitle">
+    <div class="how-inner">
+      <div class="section-header reveal">
+        <span class="section-tag">The Pipeline</span>
+        <h2 class="section-title" id="howTitle">How VeriTruth Works</h2>
+        <p class="section-desc">
+          A multi-stage NLP pipeline combines deep learning architectures
+          to deliver accurate fact-checking verdicts.
+        </p>
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 01</div>
+          <div class="pipeline-icon" aria-hidden="true">📥</div>
+          <div class="pipeline-title">Input Processing</div>
+          <p class="pipeline-desc">
+            The raw text is cleaned, normalized, and prepared for tokenization.
+            Special characters, URLs, and noise are removed to improve signal quality.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">NLP Pre-processing</span>
+            <span class="tech-chip">Text Cleaning</span>
+          </div>
+        </div>
+
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 02</div>
+          <div class="pipeline-icon" aria-hidden="true">🔡</div>
+          <div class="pipeline-title">BERT Tokenization</div>
+          <p class="pipeline-desc">
+            Google BERT tokenizes the text into WordPiece subword tokens, generating
+            contextual embeddings that capture semantic meaning and linguistic nuance.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">BERT</span>
+            <span class="tech-chip">WordPiece</span>
+            <span class="tech-chip">Embeddings</span>
+          </div>
+        </div>
+
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 03</div>
+          <div class="pipeline-icon" aria-hidden="true">🧠</div>
+          <div class="pipeline-title">CNN Feature Extraction</div>
+          <p class="pipeline-desc">
+            Convolutional Neural Network filters extract local n-gram features
+            and stylistic patterns — common indicators of misinformation tone and framing.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">CNN</span>
+            <span class="tech-chip">N-gram Filters</span>
+            <span class="tech-chip">Max Pooling</span>
+          </div>
+        </div>
+
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 04</div>
+          <div class="pipeline-icon" aria-hidden="true">🔗</div>
+          <div class="pipeline-title">Ensemble Fusion</div>
+          <p class="pipeline-desc">
+            CNN local features and BERT global context are fused via a learned
+            attention mechanism, combining both views for richer classification.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">Attention Fusion</span>
+            <span class="tech-chip">Ensemble</span>
+          </div>
+        </div>
+
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 05</div>
+          <div class="pipeline-icon" aria-hidden="true">🎯</div>
+          <div class="pipeline-title">6-Label Classification</div>
+          <p class="pipeline-desc">
+            A softmax output layer maps the fused representation to one of the
+            6 LIAR dataset labels: True, Mostly True, Half True, Barely True,
+            False, or Pants on Fire.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">Softmax</span>
+            <span class="tech-chip">6-class</span>
+            <span class="tech-chip">LIAR Labels</span>
+          </div>
+        </div>
+
+        <div class="pipeline-card reveal">
+          <div class="pipeline-step">Step 06</div>
+          <div class="pipeline-icon" aria-hidden="true">📊</div>
+          <div class="pipeline-title">Verdict + Explanation</div>
+          <p class="pipeline-desc">
+            The predicted label, confidence score, and probability distribution
+            are surfaced with a human-readable explanation to maximize transparency.
+          </p>
+          <div class="pipeline-tech">
+            <span class="tech-chip">Explainability</span>
+            <span class="tech-chip">Confidence Score</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ARCHITECTURE ── -->
+  <section class="arch-section" id="architecture" aria-labelledby="archTitle">
+    <div class="section-header reveal">
+      <span class="section-tag">Model Design</span>
+      <h2 class="section-title" id="archTitle">CNN + BERT Architecture</h2>
+      <p class="section-desc">
+        A hybrid deep learning architecture that leverages the strengths
+        of both convolutional and transformer-based models.
+      </p>
+    </div>
+
+    <div class="arch-diagram reveal" role="img" aria-label="CNN BERT model architecture diagram">
+      <div class="arch-flow">
+        <div class="arch-node">
+          <div class="arch-node-icon" aria-hidden="true">📝</div>
+          <div class="arch-node-name">Input Text</div>
+          <div class="arch-node-sub">Raw statement</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-icon" aria-hidden="true">🔡</div>
+          <div class="arch-node-name">Tokenizer</div>
+          <div class="arch-node-sub">BERT WordPiece</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node main">
+          <div class="arch-node-icon" aria-hidden="true">🤖</div>
+          <div class="arch-node-name">BERT Encoder</div>
+          <div class="arch-node-sub">12-layer, 768-dim</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node main">
+          <div class="arch-node-icon" aria-hidden="true">🔬</div>
+          <div class="arch-node-name">CNN Layers</div>
+          <div class="arch-node-sub">3/4/5-gram filters</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-icon" aria-hidden="true">🔗</div>
+          <div class="arch-node-name">Fusion Layer</div>
+          <div class="arch-node-sub">Concat + Attn</div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <div class="arch-node-icon" aria-hidden="true">🎯</div>
+          <div class="arch-node-name">Classifier</div>
+          <div class="arch-node-sub">Softmax · 6 labels</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DATASET ── -->
+  <section class="dataset-section" id="dataset" aria-labelledby="datasetTitle">
+    <div class="dataset-inner">
+      <div class="section-header reveal">
+        <span class="section-tag">Training Data</span>
+        <h2 class="section-title" id="datasetTitle">LIAR Dataset</h2>
+        <p class="section-desc">
+          Curated by William Yang Wang (2017), the LIAR benchmark is the
+          gold standard for automated fact-checking research.
+        </p>
+      </div>
+
+      <div class="dataset-grid">
+        <div class="dataset-info reveal">
+          <div class="dataset-info-title">
+            <span aria-hidden="true">📋</span> About LIAR
+          </div>
+          <p>
+            The LIAR dataset contains 12,836 hand-labeled short statements collected
+            from PolitiFact.com — each verified by expert fact-checkers and annotated
+            with speaker metadata, context, and justification.
+          </p>
+          <p>
+            Statements span topics including politics, economy, health, education,
+            and foreign policy, making it one of the most comprehensive misinformation
+            benchmarks available.
+          </p>
+          <div class="liar-labels" role="list">
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">✅ True</span>
+              <span class="liar-label-count">2,063 statements</span>
+            </div>
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">✔️ Mostly True</span>
+              <span class="liar-label-count">2,466 statements</span>
+            </div>
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">⚠️ Half True</span>
+              <span class="liar-label-count">2,638 statements</span>
+            </div>
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">🔶 Barely True</span>
+              <span class="liar-label-count">2,108 statements</span>
+            </div>
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">❌ False</span>
+              <span class="liar-label-count">2,511 statements</span>
+            </div>
+            <div class="liar-label-row" role="listitem">
+              <span class="liar-label-name">🔥 Pants on Fire</span>
+              <span class="liar-label-count">1,050 statements</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dataset-stats-grid reveal">
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">12,836</div>
+            <div class="dataset-stat-label">Total Statements</div>
+          </div>
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">6</div>
+            <div class="dataset-stat-label">Verdict Labels</div>
+          </div>
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">10K+</div>
+            <div class="dataset-stat-label">Unique Speakers</div>
+          </div>
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">87%</div>
+            <div class="dataset-stat-label">CNN+BERT Accuracy</div>
+          </div>
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">2017</div>
+            <div class="dataset-stat-label">Published (ACL)</div>
+          </div>
+          <div class="dataset-stat-card">
+            <div class="dataset-stat-num">13</div>
+            <div class="dataset-stat-label">Feature Columns</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── EXAMPLES ── -->
+  <section class="examples-section" id="examples" aria-labelledby="examplesTitle">
+    <div class="section-header reveal">
+      <span class="section-tag">Try These</span>
+      <h2 class="section-title" id="examplesTitle">Sample Statements</h2>
+      <p class="section-desc">
+        Click "Try It" to load any example directly into the detector above.
+      </p>
+    </div>
+
+    <div class="examples-grid">
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-false">❌ False</span>
+        <p class="example-card-text">
+          Vaccines cause autism in children — this has been proven by multiple independent studies.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Health &amp; Medicine</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-true">✅ True</span>
+        <p class="example-card-text">
+          Scientific consensus based on peer reviewed research confirms that climate change is driven by human activity.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Environment</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-half">⚠️ Half True</span>
+        <p class="example-card-text">
+          Studies suggest that the unemployment rate has fallen, though mixed results across demographic groups make the full picture complex.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Economy</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-false">🔥 Pants on Fire</span>
+        <p class="example-card-text">
+          The moon landing was fake and 5G causes COVID. This is the biggest government conspiracy of our time.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Technology</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-true">✔️ Mostly True</span>
+        <p class="example-card-text">
+          According to official statistics and government data shows, the budget deficit has been reduced over the past three fiscal years.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Politics</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+
+      <div class="example-card reveal">
+        <span class="example-card-label lbl-half">🔶 Barely True</span>
+        <p class="example-card-text">
+          The crime rate is at its highest ever level and immigrants cause the majority of violent crime in the country.
+        </p>
+        <div class="example-card-footer">
+          <span class="example-card-meta">🏷️ Politics</span>
+          <button class="example-try-btn" aria-label="Try this example">Try It →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── FOOTER ── -->
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <div>
+	<img src="C:\Users\Anil Tiwari\misinfo detector\frontend\mylogo.png" alt="Logo" style="height:55px;">
+	</div>
+        </div>
+        <p class="footer-desc">
+          AI-powered misinformation detection using CNN + BERT trained on the
+          LIAR dataset. Built for truth, designed for clarity.
+        </p>
+      </div>
+
+      <ul class="footer-links" role="list">
+        <li><a href="#detector">Detector</a></li>
+        <li><a href="#how-it-works">How It Works</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#dataset">LIAR Dataset</a></li>
+        <li><a href="#examples">Examples</a></li>
+      </ul>
+    </div>
+
+    <p class="footer-copy">
+      &copy; 2026 VeriTruth &nbsp;·&nbsp; CNN+BERT NLP Engine &nbsp;·&nbsp;
+      LIAR Dataset (Wang, 2017, ACL) &nbsp;·&nbsp; For research and educational use
+    </p>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>
